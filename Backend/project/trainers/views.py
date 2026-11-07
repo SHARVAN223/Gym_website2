@@ -6,9 +6,11 @@ from django.http import Http404
 
 from .models import Trainer
 from .serializers import TrainerSerializer
+from rest_framework.permissions import IsAuthenticatedOrReadOnly
 
 
 class TrainerView(APIView):
+    permission_classes = [IsAuthenticatedOrReadOnly]
 
     def get_object(self, pk):
         try:

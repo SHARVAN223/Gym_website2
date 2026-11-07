@@ -20,5 +20,9 @@ class UserMembershipSerializer(serializers.ModelSerializer):
             'status',
             'start_date',
             'end_date',
-            'created_at'
+            'created_at',
+            'razorpay_order_id',
+            'razorpay_payment_id',
+            'razorpay_signature',
+            'amount',
         ]

@@ -16,6 +16,7 @@ import Register from "./pages/Register";
 import Checkout from "./pages/Checkout";
 import Payment from "./pages/Payment";
 import ScrollToTop from "./components/ScrollToTop";
+import PaymentSuccess from "./pages/PaymentSuccess";
 
 
 function App() {
@@ -35,6 +36,7 @@ function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/checkout" element={<Checkout />} />
         <Route path="/payment" element={<Payment />} />
+        <Route path="/payment-success" element={<PaymentSuccess />} />
       </Routes>
       <Footer />
       <WhatsAppButton />

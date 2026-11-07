@@ -5,9 +5,11 @@ from rest_framework import status
 
 from .models import Program
 from .serializers import ProgramSerializer
+from rest_framework.permissions import IsAuthenticatedOrReadOnly
 
 
 class ProgramView(APIView):
+    permission_classes = [IsAuthenticatedOrReadOnly]
 
     def get_object(self, pk):
         try:

@@ -10,6 +10,8 @@ const Payment = () => {
 
     const [plan, setPlan] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [paying, setPaying] = useState(false);
+    const [message, setMessage] = useState(null);
 
     useEffect(() => {
         const fetchPlan = async () => {
@@ -60,8 +62,126 @@ const Payment = () => {
         );
     }
 
-    const handlePayment = () => {
-        alert("Payment Gateway will be connected next.");
+        const handlePayment = async () => {
+        setMessage(null);
+
+       
+        if (!localStorage.getItem("access")) {
+            localStorage.setItem("pendingPlanId", plan.id);
+            navigate(`/login?plan=${plan.id}`);
+            return;
+        }
+
+       
+        if (!window.Razorpay) {
+            setMessage({
+                type: "danger",
+                text: "Payment system could not be loaded. Please check your internet and refresh the page.",
+            });
+            return;
+        }
+
+        setPaying(true);
+
+        
+        let order;
+        try {
+            const res = await api.post("membership/create-order/", {
+                plan: plan.id,
+            });
+            order = res.data;
+        } catch (error) {
+            if (error.response?.status === 401) {
+                localStorage.setItem("pendingPlanId", plan.id);
+                navigate(`/login?plan=${plan.id}`);
+                return;
+            }
+            setMessage({
+                type: "danger",
+                text:
+                    error.response?.data?.error ||
+                    "Could not start the payment. Please try again.",
+            });
+            setPaying(false);
+            return;
+        }
+
+        
+        let completed = false;
+
+        const options = {
+            key: order.key_id,
+            amount: order.amount,
+            currency: order.currency,
+            name: "PowerFit Gym",
+            description: `${order.plan_name} Membership`,
+            order_id: order.order_id,
+
+                        handler: async (response) => {
+                completed = true;
+
+               
+                try {
+                    const res = await api.post("membership/verify-payment/", {
+                        razorpay_order_id: response.razorpay_order_id,
+                        razorpay_payment_id: response.razorpay_payment_id,
+                        razorpay_signature: response.razorpay_signature,
+                    });
+
+                    const receipt = res.data.receipt;
+
+                    if (receipt) {
+                       
+                        sessionStorage.setItem(
+                            "paymentReceipt",
+                            JSON.stringify(receipt)
+                        );
+                        navigate("/payment-success", { state: { receipt } });
+                    } else {
+                        setMessage({
+                            type: "success",
+                            text: "Payment verified! Your membership is now active.",
+                        });
+                        setPaying(false);
+                    }
+                } catch (error) {
+                    setMessage({
+                        type: "danger",
+                        text: `${
+                            error.response?.data?.error ||
+                            "We could not verify your payment."
+                        } If money was deducted, do not pay again. Please contact us with this payment ID: ${response.razorpay_payment_id}`,
+                    });
+                    setPaying(false);
+                }
+            },
+            modal: {
+                ondismiss: () => {
+                    if (!completed) {
+                        setMessage({
+                            type: "warning",
+                            text: "Payment was not completed. You can try again.",
+                        });
+                        setPaying(false);
+                    }
+                },
+            },
+
+            theme: { color: "#dc3545" },
+        };
+
+        const rzp = new window.Razorpay(options);
+
+        rzp.on("payment.failed", (resp) => {
+            setMessage({
+                type: "danger",
+                text: `Payment failed: ${
+                    resp.error?.description || "Please try again."
+                }`,
+            });
+        });
+
+        rzp.open();
     };
 
     return (
@@ -150,12 +270,28 @@ const Payment = () => {
 
                             </div>
 
+                            {message && (
+                                <div className={`alert alert-${message.type} text-center`}>
+                                    {message.text}
+                                </div>
+                            )}
+
                             <button
                                 className="btn btn-danger w-100 rounded-pill py-3 fw-bold"
                                 onClick={handlePayment}
+                                disabled={paying || message?.type === "success"}
                             >
-                                PAY ₹{Number(plan.price).toLocaleString("en-IN")}
-                                <i className="bi bi-lock-fill ms-2"></i>
+                                {paying ? (
+                                    <>
+                                        <span className="spinner-border spinner-border-sm me-2"></span>
+                                        Processing...
+                                    </>
+                                ) : (
+                                    <>
+                                        PAY ₹{Number(plan.price).toLocaleString("en-IN")}
+                                        <i className="bi bi-lock-fill ms-2"></i>
+                                    </>
+                                )}
                             </button>
 
                             <button
@@ -163,10 +299,10 @@ const Payment = () => {
                                 onClick={() =>
                                     navigate(`/checkout?plan=${plan.id}`)
                                 }
+                                disabled={paying}
                             >
                                 BACK TO CHECKOUT
                             </button>
-
                         </div>
                     </div>
                 </div>
@@ -175,4 +311,4 @@ const Payment = () => {
     );
 };
 
-export default Payment;
+export default Payment; 

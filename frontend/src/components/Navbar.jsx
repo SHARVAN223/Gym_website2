@@ -29,11 +29,13 @@ const Navbar = () => {
           className="navbar-brand d-flex align-items-center"
           to="/"
         >
-          <img
+           <img
             src={logo}
             alt="Aarav Gym & Fitness Club"
             className="navbar-logo"
           />
+
+         
         </Link>
 
         {/* Mobile Toggle */}

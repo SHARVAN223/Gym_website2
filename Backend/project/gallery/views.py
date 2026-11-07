@@ -8,9 +8,11 @@ from rest_framework import status
 
 from .models import Gallery
 from .serializers import GallerySerializer
+from rest_framework.permissions import IsAuthenticatedOrReadOnly
 
 
 class GalleryView(APIView):
+    permission_classes = [IsAuthenticatedOrReadOnly]
 
     def get_object(self, pk):
         try:
