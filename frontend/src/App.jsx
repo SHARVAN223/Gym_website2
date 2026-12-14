@@ -17,6 +17,7 @@ import Checkout from "./pages/Checkout";
 import Payment from "./pages/Payment";
 import ScrollToTop from "./components/ScrollToTop";
 import PaymentSuccess from "./pages/PaymentSuccess";
+import ProtectedRoute from "./components/ProtectedRoute";
 
 
 function App() {
@@ -34,9 +35,9 @@ function App() {
         <Route path="/contact" element={<Contact />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-        <Route path="/checkout" element={<Checkout />} />
-        <Route path="/payment" element={<Payment />} />
-        <Route path="/payment-success" element={<PaymentSuccess />} />
+        <Route path="/checkout"element={<ProtectedRoute><Checkout /></ProtectedRoute>}/>
+        <Route path="/payment"element={<ProtectedRoute><Payment /></ProtectedRoute>}/>
+        <Route path="/payment-success"element={<ProtectedRoute><PaymentSuccess /></ProtectedRoute>}/>
       </Routes>
       <Footer />
       <WhatsAppButton />

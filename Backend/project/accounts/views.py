@@ -110,6 +110,7 @@ class ProfileView(APIView):
             'message': 'Profile updated successfully',
             'name': user.name,
             'phone': user.phone,
+            'is_staff': user.is_staff,
         })
 
 class ChangePasswordView(APIView):
