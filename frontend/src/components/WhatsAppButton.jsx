@@ -4,7 +4,7 @@ const WhatsAppButton = () => {
 
   // Pre-filled message
   const message = encodeURIComponent(
-    "Hello, I want to know more about PowerFit Gym membership."
+    "Hello, I want to know more about Aarav Gym membership."
   );
 
   // WhatsApp chat URL

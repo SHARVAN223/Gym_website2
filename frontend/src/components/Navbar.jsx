@@ -123,19 +123,13 @@ const Navbar = () => {
 
           </ul>
 
-          {/* Auth Buttons */}
-          <div className="d-flex align-items-center gap-2 navbar-auth-actions">
+          {/* Membership Action */}
+          <div className="d-flex align-items-center navbar-auth-actions">
             <Link
-              to="/login"
-              className="btn btn-outline-light navbar-auth-btn px-3 py-2 fw-semibold"
-            >
-              Login
-            </Link>
-            <Link
-              to="/register"
+              to="/membership"
               className="btn btn-danger navbar-auth-btn px-3 py-2 fw-semibold"
             >
-              Register
+              JOIN NOW
             </Link>
           </div>
 

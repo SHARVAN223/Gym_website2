@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import api from "../services/api";
 
 const Register = () => {
     const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
+    const planId = searchParams.get("plan");
 
     const [formData, setFormData] = useState({
         name: "",
@@ -38,9 +40,13 @@ const Register = () => {
     }, [success]);
 
     const handleChange = (e) => {
+        const value = e.target.name === "phone"
+            ? e.target.value.replace(/\D/g, "").slice(0, 10)
+            : e.target.value;
+
         setFormData({
             ...formData,
-            [e.target.name]: e.target.value,
+            [e.target.name]: value,
         });
 
         if (error) {
@@ -57,27 +63,38 @@ const Register = () => {
 
         setError("");
         setSuccess("");
+
+        if (!/^\d{10}$/.test(formData.phone)) {
+            setError("Phone number must be exactly 10 digits.");
+            return;
+        }
+
+        if (/\s/.test(formData.password)) {
+            setError("Password cannot contain spaces.");
+            return;
+        }
+
         setLoading(true);
 
         try {
-            await api.post("register/", formData);
-
-            const planId = new URLSearchParams(window.location.search).get("plan");
+            const response = await api.post("register/", formData);
+            localStorage.setItem("access", response.data.access);
+            localStorage.setItem("refresh", response.data.refresh);
 
             if (planId) {
-                localStorage.setItem("pendingPlanId", planId);
+                localStorage.removeItem("pendingPlanId");
+                setSuccess("Registration successful! Redirecting to checkout...");
+
+                setTimeout(() => {
+                    navigate(`/checkout?plan=${planId}`);
+                }, 1500);
+            } else {
+                setSuccess("Registration successful! Redirecting to home...");
+
+                setTimeout(() => {
+                    navigate("/");
+                }, 1500);
             }
-
-            const redirectPath = planId ? `/login?plan=${planId}` : "/";
-            setSuccess(
-                planId
-                    ? "Registration successful! Redirecting to login..."
-                    : "Registration successful! Redirecting to home..."
-            );
-
-            setTimeout(() => {
-                navigate(redirectPath);
-            }, 1500);
 
         } catch (error) {
             console.error("Registration Error:", error);
@@ -85,23 +102,21 @@ const Register = () => {
             if (error.response?.data) {
                 const data = error.response.data;
 
-                if (data.email) {
-                    setError(data.email[0]);
-                } else if (data.phone) {
+                if (data.phone) {
                     setError(data.phone[0]);
+                } else if (data.email) {
+                    setError(data.email[0]);
                 } else if (data.name) {
                     setError(data.name[0]);
                 } else if (data.password) {
                     setError(data.password[0]);
+                } else if (data.error) {
+                    setError(data.error);
                 } else {
                     setError("Registration failed. Please check your details.");
                 }
             } else {
                 setError("Unable to connect to server.");
-            }
-
-            if (error.response?.status === 400 && error.response?.data?.phone) {
-                setError("This phone number is already registered.");
             }
         } finally {
             setLoading(false);
@@ -228,6 +243,9 @@ const Register = () => {
                                             onChange={handleChange}
                                             className="form-control bg-dark text-white border-secondary"
                                             placeholder="Enter your phone number"
+                                            inputMode="numeric"
+                                            pattern="[0-9]{10}"
+                                            maxLength={10}
                                             required
                                         />
                                     </div>
@@ -295,7 +313,7 @@ const Register = () => {
                                 <p className="text-secondary mb-0">
                                     Already have an account?{" "}
                                     <Link
-                                        to="/login"
+                                        to={planId ? `/login?plan=${planId}` : "/login"}
                                         className="text-danger fw-bold text-decoration-none"
                                     >
                                         Login

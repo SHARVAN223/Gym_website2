@@ -18,11 +18,14 @@ class RegisterView(APIView):
         serializer = RegisterSerializer(data=request.data)
 
         if serializer.is_valid():
-            serializer.save()
+            user = serializer.save()
+            refresh = RefreshToken.for_user(user)
 
             return Response(
                 {
-                    'message': 'User registered successfully'
+                    'message': 'User registered successfully',
+                    'access': str(refresh.access_token),
+                    'refresh': str(refresh)
                 },
                 status=status.HTTP_201_CREATED
             )

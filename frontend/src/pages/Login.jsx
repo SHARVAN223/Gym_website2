@@ -209,7 +209,7 @@ const Login = () => {
                                 <p className="text-secondary mb-0">
                                     Don't have an account?{" "}
                                     <Link
-                                        to="/register"
+                                        to={planId ? `/register?plan=${planId}` : "/register"}
                                         className="text-danger fw-bold text-decoration-none"
                                     >
                                         Register
